@@ -148,6 +148,29 @@ describe("Iframe", () => {
 		expect(second).toHaveBeenCalledWith(iframe)
 	})
 
+	it("runs React 19 callback-ref cleanups on replacement and unmount", () => {
+		const cleanFirst = vi.fn()
+		const cleanSecond = vi.fn()
+		const first = vi.fn(() => cleanFirst)
+		const second = vi.fn(() => cleanSecond)
+		const { rerender, container, unmount } = render(<Iframe srcDoc="" ref={first} />)
+		const iframe = getIframe(container)
+
+		expect(first.mock.calls).toEqual([[iframe]])
+		expect(cleanFirst).not.toHaveBeenCalled()
+
+		rerender(<Iframe srcDoc="" ref={second} />)
+		expect(cleanFirst).toHaveBeenCalledTimes(1)
+		expect(first.mock.calls).toEqual([[iframe]])
+		expect(second.mock.calls).toEqual([[iframe]])
+		expect(cleanSecond).not.toHaveBeenCalled()
+
+		unmount()
+		expect(cleanFirst).toHaveBeenCalledTimes(1)
+		expect(cleanSecond).toHaveBeenCalledTimes(1)
+		expect(second.mock.calls).toEqual([[iframe]])
+	})
+
 	it("fires onLoad as a synthetic event and onError as a native Event", () => {
 		const onLoad = vi.fn()
 		const onError = vi.fn()
