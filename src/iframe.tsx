@@ -171,7 +171,7 @@ export const Iframe = forwardRef<HTMLIFrameElement, IframeProps>(function Iframe
 	}
 
 	const resolvedSrcDoc = srcDoc
-	const resolvedSrc = resolvedSrcDoc ? undefined : (src ?? url)
+	const resolvedSrc = resolvedSrcDoc != null ? undefined : (src ?? url)
 	const resolvedSandbox = normalizeSandbox(sandbox)
 	const resolvedAllow = mergeAllow(allow, extras)
 	const resolvedStyle = mergeStyle(shortcutStyle, styles, style)

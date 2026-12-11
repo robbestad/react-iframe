@@ -35,6 +35,20 @@ describe("Iframe", () => {
 		expect(iframe.getAttribute("src")).toBeNull()
 	})
 
+	it("omits src for a blank srcDoc until srcDoc is removed", () => {
+		const url = "about:blank#alias"
+		const src = "about:blank#source"
+		const { container, rerender } = render(<Iframe url={url} src={src} srcDoc="" />)
+		const iframe = getIframe(container)
+
+		expect(iframe.getAttribute("srcdoc")).toBe("")
+		expect(iframe.getAttribute("src")).toBeNull()
+
+		rerender(<Iframe url={url} src={src} />)
+		expect(iframe.getAttribute("srcdoc")).toBeNull()
+		expect(iframe.getAttribute("src")).toBe(src)
+	})
+
 	it("does not split a sandbox string into characters", () => {
 		const { container } = render(<Iframe url="https://example.com" sandbox="allow-scripts" />)
 		expect(getIframe(container).getAttribute("sandbox")).toBe("allow-scripts")
