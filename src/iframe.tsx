@@ -13,7 +13,7 @@ import { normalizeSandbox, type SandboxValue } from "./sandbox"
 
 function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
 	if (typeof ref === "function") {
-		ref(value)
+		return ref(value)
 	} else if (ref) {
 		ref.current = value
 	}
@@ -131,8 +131,14 @@ export const Iframe = forwardRef<HTMLIFrameElement, IframeProps>(function Iframe
 	}, [])
 
 	useLayoutEffect(() => {
-		assignRef(ref, nodeRef.current)
-		return () => assignRef(ref, null)
+		const cleanup = assignRef(ref, nodeRef.current)
+		return () => {
+			if (typeof cleanup === "function") {
+				cleanup()
+			} else {
+				assignRef(ref, null)
+			}
+		}
 	}, [ref])
 
 	useLayoutEffect(() => {
